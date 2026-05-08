@@ -9,6 +9,11 @@ spec:
     # does not really matter since our default storage class cant limit it
     size: 6Gi
 
+  ephemeralVolumes:
+    - name: dump-space
+      mountPath: /var/lib/postgresql/dumps
+      emptyDir: {}
+
   bootstrap:
     initdb:
       database: labelstudio
