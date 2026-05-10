@@ -1,4 +1,8 @@
 mlflow:
+  image:
+    repository: ghcr.io/mlflow/mlflow
+    tag: "v3.12.0-full"
+ 
   backendStore:
     postgres:
       enabled: true
