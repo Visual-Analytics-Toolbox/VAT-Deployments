@@ -1,0 +1,26 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: naoth
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: naoth
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "700m"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: "naoth.de"
+      http:
+        paths:
+          - path: /
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: naoth-svc
+                port:
+                  number: 80
+  tls:
+  - hosts:
+    - "naoth.de"
+    secretName: tls-cert-naoth
