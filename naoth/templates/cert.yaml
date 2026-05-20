@@ -1,0 +1,15 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: certificate-naoth
+  namespace: {{ .Values.namespace }}
+spec:
+  secretName: tls-cert-naoth
+  duration: 2160h # 90d
+  renewBefore: 360h # 15d
+  commonName: naoth.de
+  dnsNames:
+  - naoth.de
+  issuerRef:
+    name: letsencrypt-prod-naoth
+    kind: Issuer

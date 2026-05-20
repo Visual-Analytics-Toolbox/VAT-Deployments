@@ -94,10 +94,19 @@ data:
               return 204;
           }
         }
-        location ~* /(extracted)/ {
-          autoindex on;
-          autoindex_ignore "*/";
+        location ~* /(log_bottom_jpg)/ {
+          autoindex off;
         }
+        location ~* /(log_top_jpg)/ {
+          autoindex off;
+        }
+        location ~* /(log_bottom)/ {
+          autoindex off;
+        }
+        location ~* /(log_top)/ {
+          autoindex off;
+        }
+
         location / {
           limit_req zone=global_rate_limit nodelay;
           limit_req_log_level warn;

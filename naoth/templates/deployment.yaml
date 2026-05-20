@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: naoth
+  labels:
+    app: naoth
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: naoth
+  template:
+    metadata:
+      labels:
+        app: naoth
+    spec:
+      imagePullSecrets:
+      - name: github-access
+      volumes:
+      - name: nginx-conf
+        configMap:
+          name: nginx-conf
+          items:
+            - key: nginx.conf
+              path: nginx.conf
+      containers:
+      - name: nginx
+        image: ghcr.io/visual-analytics-toolbox/naoth-web:latest
+        ports:
+        - containerPort: 80
+
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "50m"
+          limits:
+            memory: "128Mi"
+            cpu: "100m"
