@@ -54,8 +54,6 @@ data:
         root /mnt/repl;
         autoindex on;
 
-        
-
         location ~* \.mp4$ {
           limit_req zone=global_rate_limit nodelay;
           limit_req_log_level warn;
@@ -97,7 +95,8 @@ data:
           }
         }
         location ~* /(extracted)/ {
-          autoindex off;
+          autoindex on;
+          autoindex_ignore "*/";
         }
         location / {
           limit_req zone=global_rate_limit nodelay;
