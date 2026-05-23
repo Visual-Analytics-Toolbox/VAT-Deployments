@@ -96,11 +96,6 @@ spec:
             secretKeyRef:
               name: ai-secrets
               key: "rl_trigger_token"
-        - name: SLACK_SIGNING_SECRET
-          valueFrom:
-            secretKeyRef:
-              name: ai-secrets
-              key: "slack_signing_secret"
         - name: MATTERMOST_TOKEN
           valueFrom:
             secretKeyRef:
