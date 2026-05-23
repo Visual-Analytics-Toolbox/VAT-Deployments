@@ -101,6 +101,12 @@ spec:
             secretKeyRef:
               name: ai-secrets
               key: "slack_signing_secret"
+        - name: MATTERMOST_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: ai-secrets
+              key: "mattermost_token"
+
         - name: OTEL_SERVICE_NAME
           value: "django-app"
         - name: OTEL_EXPORTER_OTLP_ENDPOINT
