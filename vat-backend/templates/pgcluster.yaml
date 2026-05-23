@@ -8,6 +8,14 @@ spec:
   storage:
     size: 6Gi
 
+  resources:
+    requests:
+      memory: "64Gi"   # Give Postgres a 64GB dedicated playground
+      cpu: "8"         # Give it plenty of CPU threads for heavy loads
+    limits:
+      memory: "64Gi"
+      cpu: "16"        # Allow it to burst CPU if queries stack up
+
   bootstrap:
     initdb:
       database: vat
@@ -22,5 +30,6 @@ spec:
     pg_hba:
       - host    vat    naoth    all    scram-sha-256
     parameters:
-      shared_buffers: "4GB"  # Adjust based on your pod memory
-      effective_cache_size: "12GB" # Adjust based on your pod memory
+      shared_buffers: "16GB"  # Adjust based on your pod memory
+      effective_cache_size: "48GB" # Adjust based on your pod memory
+      work_mem: "128MB"
