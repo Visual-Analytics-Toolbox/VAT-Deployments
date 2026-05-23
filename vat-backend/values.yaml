@@ -2,7 +2,7 @@ image:
   name: ghcr.io/visual-analytics-toolbox/django_backend
   tag: latest
 
-replicas: 1
+replicas: 3
 
 env:
   db_name: vat
@@ -13,7 +13,7 @@ env:
 
 requests:
   memory: "4Gi"
-  cpu: "10"
+  cpu: "2"
 limits:
   memory: "6Gi"
-  cpu: "10"
+  cpu: "2"
