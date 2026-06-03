@@ -1,4 +1,3 @@
-# https://github.com/vadimkim/cert-manager-webhook-hetzner
 apiVersion: cert-manager.io/v1
 kind: Issuer
 metadata:
@@ -15,6 +14,13 @@ spec:
     - selector:
         dnsNames:
         - 'naoth.de'
+        - "www.naoth.de"
+        - "berlin-united.org"
+        - "www.berlin-united.org"
+        - "naoteamhumboldt.de"
+        - "www.naoteamhumboldt.de"
+        - "berlinunited.org"
+        - "www.berlinunited.org"
       dns01:
         cloudflare:
           apiTokenSecretRef:

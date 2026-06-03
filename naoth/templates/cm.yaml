@@ -14,7 +14,7 @@ data:
       
       server {
         listen *:80;
-        server_name naoth.de;
+        server_name naoth.de berlin-united.org naoteamhumboldt.de www.naoteamhumboldt.de berlinunited.org;
 
         keepalive_timeout 65;
         keepalive_requests 100;

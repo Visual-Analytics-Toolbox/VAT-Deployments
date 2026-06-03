@@ -12,7 +12,7 @@ spec:
   rules:
     - host: "naoth.de"
       http:
-        paths:
+        paths: &http_paths
           - path: /
             pathType: ImplementationSpecific
             backend:
@@ -20,7 +20,26 @@ spec:
                 name: naoth-svc
                 port:
                   number: 80
+    - host: berlin-united.org
+      http:
+        paths: *http_paths
+    - host: naoteamhumboldt.de
+      http:
+        paths: *http_paths
+    - host: www.naoteamhumboldt.de
+      http:
+        paths: *http_paths
+    - host: berlinunited.org
+      http:
+        paths: *http_paths
   tls:
   - hosts:
     - "naoth.de"
+    - "www.naoth.de"
+    - "berlin-united.org"
+    - "www.berlin-united.org"
+    - "naoteamhumboldt.de"
+    - "www.naoteamhumboldt.de"
+    - "berlinunited.org"
+    - "www.berlinunited.org"
     secretName: tls-cert-naoth

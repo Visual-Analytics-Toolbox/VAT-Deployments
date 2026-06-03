@@ -10,6 +10,13 @@ spec:
   commonName: naoth.de
   dnsNames:
   - naoth.de
+  - www.naoth.de
+  - berlin-united.org
+  - www.berlin-united.org
+  - naoteamhumboldt.de
+  - www.naoteamhumboldt.de
+  - berlinunited.org
+  - www.berlinunited.org
   issuerRef:
     name: letsencrypt-prod-naoth
     kind: Issuer
