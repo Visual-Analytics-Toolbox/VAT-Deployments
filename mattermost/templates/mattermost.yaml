@@ -38,3 +38,5 @@ spec:
     #
     - name: MM_SERVICESETTINGS_ENABLELOCALMODE
       value: "true"
+    - name: MM_TEAMSETTINGS_RESTRICTTEAMINVITE
+      value: "system_admin"
