@@ -1,11 +1,12 @@
 apiVersion: v2
-name: mlflow
+name: vat-mlflow
 description: MLflow with remote Tracking Server, backend and artifact stores
 type: application
 version: 0.1.0
-appVersion: 2.10.2
+appVersion: 3.13.0
 
 dependencies:
   - name: mlflow
-    version: "1.8.1"
-    repository: https://community-charts.github.io/helm-charts
+    # Point to the root git repo, then specify the exact folder path using the ?path parameter
+    repository: https://visual-analytics-toolbox.github.io/mlflow/
+    version: 0.1.0

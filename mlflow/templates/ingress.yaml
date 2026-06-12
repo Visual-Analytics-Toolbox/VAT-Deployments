@@ -18,9 +18,9 @@ spec:
             pathType: ImplementationSpecific
             backend:
               service:
-                name: mlflow
+                name: mlflow-mlflow
                 port:
-                  number: 80
+                  number: 5000
   tls:
     - hosts:
         - "mlflow.berlin-united.com"

@@ -1,46 +1,52 @@
 mlflow:
   image:
-    repository: ghcr.io/mlflow/mlflow
-    tag: "v3.11.1-full"
+    repository: ghcr.io/visual-analytics-toolbox/mlflow
+    tag: "master"
   
   replicaCount: 1
 
+  server:
+    value_options:
+      artifacts-destination: "s3://mlflow/"
+#      app-name: basic-auth
+    flag_options:
+      - serve_artifacts
+      - enable_workspaces
+
+  garbageCollection:
+    enabled: true
+    schedule: "0 1 * * *"
+    allWorkspaces: true
 
   mlflow:
-    backendStoreUriFrom:
-      secretKeyRef:
-        name: mlflow-postgresql
-        key: uri
+    backendStoreUri: postgresql://mlflow:TxVeQ4nN82SSiYHoswqOURZvQDaL4KpNElsCEEe9bwDxMd73KckIeXzS5cU6LiC2@mlflow-postgres-rw.mlflow.svc.cluster.local:5432/mlflow
+    artifactsDestination: s3://mlflow/
 
-  backendStore:
-    postgres:
-      enabled: true
-      host: mlflow-postgres-rw.mlflow.svc.cluster.local
-      port: 5432
-      database: mlflow
-
-    existingDatabaseSecret:
-      name: mlflow-postgresql
-      usernameKey: username
-      passwordKey: password
-
-  serviceMonitor:
+  storage:
     enabled: false
-
-  artifactRoot:
-    proxiedArtifactStorage: true
-    s3:
-      enabled: true
-      bucket: mlflow
-      existingSecret:
-        name: "mlflow-minio"
-        # -- This is for setting up the key for AWS_ACCESS_KEY_ID secret. If it's set, awsAccessKeyId will be ignored.
-        keyOfAccessKeyId: "accessKeyID"
-        # -- This is for setting up the key for AWS_SECRET_ACCESS_KEY secret. If it's set, awsSecretAccessKey will be ignored.
-        keyOfSecretAccessKey: "accessKeySecret"
-
-  extraEnvVars:
-    MLFLOW_S3_ENDPOINT_URL: https://minio.berlin-united.com
-    MLFLOW_SERVER_CORS_ALLOWED_ORIGINS: https://mlflow.berlin-united.com
-    MLFLOW_SERVER_ALLOWED_HOSTS: mlflow.berlin-united.com
-    AWS_DEFAULT_REGION: us-east-1
+    
+  env:
+  - name: AWS_ACCESS_KEY_ID
+    valueFrom:
+      secretKeyRef:
+        name: mlflow-minio
+        key: accessKeyID
+  - name: AWS_SECRET_ACCESS_KEY
+    valueFrom:
+      secretKeyRef:
+        name: mlflow-minio
+        key: accessKeySecret
+  - name: MLFLOW_S3_ENDPOINT_URL
+    value: "https://minio.berlin-united.com"
+  - name: MLFLOW_SERVER_CORS_ALLOWED_ORIGINS
+    value: "https://mlflow.berlin-united.com"
+  - name: MLFLOW_SERVER_ALLOWED_HOSTS
+    value: "*"
+  - name: AWS_DEFAULT_REGION
+    value: "us-east-1"
+  - name: MLFLOW_FLASK_SERVER_SECRET_KEY
+    value: "apsuo019u037ß1z2uwoöiajhsdopu10832+ß89i+8923´5071zoiruhq978t230846"
+  - name: AWS_REQUEST_CHECKSUM_CALCULATION
+    value: "when_required"
+  - name: AWS_RESPONSE_CHECKSUM_VALIDATION
+    value: "when_required"
