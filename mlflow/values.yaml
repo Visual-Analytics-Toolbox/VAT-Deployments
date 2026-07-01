@@ -1,7 +1,7 @@
 mlflow:
   image:
-    repository: ghcr.io/visual-analytics-toolbox/mlflow
-    tag: "master"
+    repository: ghcr.io/mlflow/mlflow
+    tag: "v3.14.0-full"
   
   replicaCount: 1
 
