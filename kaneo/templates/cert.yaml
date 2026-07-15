@@ -1,0 +1,14 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: certificate-kaneo
+spec:
+  secretName: tls-cert-kaneo
+  duration: 2160h # 90d
+  renewBefore: 360h # 15d
+  commonName: kaneo.berlin-united.com
+  dnsNames:
+  - kaneo.berlin-united.com
+  issuerRef:
+    name: letsencrypt-prod-kaneo
+    kind: Issuer

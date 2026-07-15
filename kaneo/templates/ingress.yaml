@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: kaneo
+  labels:
+    app: kaneo
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "700m"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: "kaneo.berlin-united.com"
+      http:
+        paths:
+          - path: /
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: kaneo-kaneo
+                port:
+                  number: 5173
+  tls:
+  - hosts:
+    - "kaneo.berlin-united.com"
+    secretName: tls-cert-kaneo

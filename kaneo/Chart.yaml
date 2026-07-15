@@ -1,0 +1,12 @@
+apiVersion: v2
+name: kaneo
+description: Kaneo Helm Chart
+type: application
+version: 0.1.0
+appVersion: "0.0.10"
+
+dependencies:
+  - name: kaneo
+    repository: oci://ghcr.io/usekaneo/charts/
+    version: 0.4.2
+
