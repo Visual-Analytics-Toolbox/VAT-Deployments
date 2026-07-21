@@ -45,4 +45,3 @@ kaneo:
               secretKeyRef:
                 name: kaneo-secrets
                 key: "password"
-            

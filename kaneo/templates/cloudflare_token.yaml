@@ -16,5 +16,3 @@ spec:
       remoteRef: 
         key: CloudflareToken # Key of the variable on Gitlab
 {{ end }}
-
-  
