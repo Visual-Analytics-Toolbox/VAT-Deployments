@@ -13,35 +13,39 @@ kaneo:
         cpu: 200m
         memory: 256Mi
     env:
-      disableRegistration: true
+      disablePasswordRegistration: true
+      disableEmailOtpSignIn: true
       existingSecret:
         enabled: true
         name: "kaneo-secrets"
         key: "authSecret"
       clientUrl: "https://tasks.berlin-united.com"
-      CUSTOM_OAUTH_AUTO_LOGIN: true
-      CUSTOM_OAUTH_CLIENT_ID: berlin-united
-      CUSTOM_OAUTH_CLIENT_SECRET: 
-        valueFrom:
-          secretKeyRef:
-            name: kaneo-secrets
-            key: "kc_client_secret"
-      CUSTOM_OAUTH_AUTHORIZATION_URL: https://keycloak.berlin-united.com/auth/realms/berlin-united/protocol/openid-connect/auth
-      CUSTOM_OAUTH_TOKEN_URL: https://keycloak.berlin-united.com/auth/realms/berlin-united/protocol/openid-connect/token
-      CUSTOM_OAUTH_USER_INFO_URL: https://keycloak.berlin-united.com/auth/realms/berlin-united/protocol/openid-connect/userinfo
+
       database:
         external:
           enabled: true
           host: "kaneo-postgres-rw.kaneo.svc.cluster.local"
           port: 5432
           database: "kaneo"
-          username: 
-            valueFrom:
-              secretKeyRef:
-                name: kaneo-secrets
-                key: "username"
-          password: 
-            valueFrom:
-              secretKeyRef:
-                name: kaneo-secrets
-                key: "password"
+          username: kaneo
+          password: "OKUeZzww08uRCcflqrCNuwcqWBQxhcsa"
+    
+    extraEnv:
+      - name: CUSTOM_OAUTH_ENABLED
+        value: "true"
+      - name: DISABLE_GUEST_ACCESS
+        value: "true"
+      - name: CUSTOM_OAUTH_AUTO_LOGIN
+        value: "false"
+      - name: CUSTOM_OAUTH_CLIENT_ID
+        value: "kaneo"
+      - name: CUSTOM_OAUTH_SCOPES
+        value: "openid,profile,email"
+      - name: CUSTOM_OAUTH_DISCOVERY_URL
+        value: "https://keycloak.berlin-united.com/auth/realms/berlin-united/.well-known/openid-configuration"
+      - name: CUSTOM_OAUTH_CLIENT_SECRET
+        valueFrom:
+          secretKeyRef:
+            name: kaneo-secrets
+            key: "kc_client_secret"
+ 
