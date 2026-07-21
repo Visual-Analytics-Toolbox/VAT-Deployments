@@ -1,0 +1,14 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: certificate-tasks
+spec:
+  secretName: tls-cert-tasks
+  duration: 2160h # 90d
+  renewBefore: 360h # 15d
+  commonName: tasks.berlin-united.com
+  dnsNames:
+  - tasks.berlin-united.com
+  issuerRef:
+    name: letsencrypt-prod-tasks
+    kind: Issuer
