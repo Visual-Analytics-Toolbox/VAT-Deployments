@@ -18,7 +18,7 @@ kaneo:
         enabled: true
         name: "kaneo-secrets"
         key: "authSecret"
-      clientUrl: "https://kaneo.berlin-united.com"
+      clientUrl: "https://tasks.berlin-united.com"
       CUSTOM_OAUTH_AUTO_LOGIN: true
       CUSTOM_OAUTH_CLIENT_ID: berlin-united
       CUSTOM_OAUTH_CLIENT_SECRET: 
