@@ -1,0 +1,45 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup-mattermost
+spec:
+  schedule: "0 1 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: postgres-backup
+            image: postgres:18-alpine 
+            command: ["/bin/sh", "-c"]
+            args:
+              - |
+          
+                TIMESTAMP=$(date +%Y-%m-%d_%H-%M-%S)
+                FILE_PATH="/mattermost_backups/mattermost_${TIMESTAMP}.dump"
+                
+                echo "Starting backup to ${FILE_PATH}..."
+                
+                pg_dump -h mattermost-postgres-r.mattermost.svc.cluster.local \
+                        -p 5432 \
+                        -U mattermost \
+                        -d mattermost \
+                        -F c \
+                        -f "${FILE_PATH}"
+                
+                echo "Backup finished successfully!"
+                
+            env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mattermost-postgresql
+                  key: "password"
+            volumeMounts:
+            - mountPath: /mattermost_backups
+              name: backupmount
+          restartPolicy: OnFailure
+          volumes:
+          - name: backupmount
+            hostPath:
+              path: /mnt/backup/mattermost_backups # path to a folder on the actual node
