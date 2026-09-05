@@ -1,0 +1,32 @@
+vaultwarden:
+  domain: "https://pass.berlin-united.com"
+  signupsAllowed: false
+  adminToken:
+    existingSecret: vaultwarden-secrets
+    existingSecretKey: adminToken
+  database:
+    type: postgresql 
+    host: vaultwarden-postgres-rw.vaultwarden.svc.cluster.local
+    existingSecret: vaultwarden-secrets
+    existingSecretUserKey: username
+    existingSecretPasswordKey: password
+    dbName: vaultwarden
+  ingress:
+    enabled: true
+    class: "nginx"
+    hostname: "pass.berlin-united.com"
+    tlsSecret: tls-cert-vaultwarden
+  storage:
+    existingVolumeClaim:
+      claimName: "vaultwarden-pvc"
+      dataPath: "/data"
+      attachmentsPath: /data/attachments
+  sso:
+    enabled: true
+    onlySSO: true
+    enforceSSO: true
+    authority: https://keycloak.berlin-united.com/auth/realms/berlin-united
+    clientId:
+      existingSecretKey: kc_client_id
+    clientSecret:
+      existingSecretKey: kc_client_secret
