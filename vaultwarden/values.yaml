@@ -26,9 +26,8 @@ vaultwarden:
     onlySSO: true
     enforceSSO: true
     authority: https://keycloak.berlin-united.com/auth/realms/berlin-united
+    existingSecret: vaultwarden-secrets
     clientId:
-      existingSecret: vaultwarden-secrets
       existingSecretKey: kc_client_id
     clientSecret:
-      existingSecret: vaultwarden-secrets
       existingSecretKey: kc_client_secret
