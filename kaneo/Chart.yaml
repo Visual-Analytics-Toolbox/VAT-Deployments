@@ -8,4 +8,4 @@ appVersion: "0.0.10"
 dependencies:
   - name: kaneo
     repository: oci://ghcr.io/usekaneo/charts
-    version: 2.9.8
+    version: 2.24.0
