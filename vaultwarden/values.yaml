@@ -25,6 +25,7 @@ vaultwarden:
     enabled: true
     onlySSO: true
     enforceSSO: true
+    ignoreEmailVerification: true
     authority: https://keycloak.berlin-united.com/auth/realms/berlin-united
     existingSecret: vaultwarden-secrets
     clientId:
