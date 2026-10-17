@@ -4,7 +4,7 @@ metadata:
   name: mattermost-berlin-united
 spec:
   image: mattermost/mattermost-team-edition
-  version: "release-11.11"
+  version: "release-12.0"
   replicas: 1
 
   database:
