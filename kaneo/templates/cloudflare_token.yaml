@@ -13,6 +13,9 @@ spec:
     deletionPolicy: "Retain"
   data:
     - secretKey: DATA # Key given to the secret to be created on the cluster
-      remoteRef: 
+      remoteRef:
+        conversionStrategy: Default
+        decodingStrategy: None
         key: CloudflareToken # Key of the variable on Gitlab
+        metadataPolicy: None
 {{ end }}
