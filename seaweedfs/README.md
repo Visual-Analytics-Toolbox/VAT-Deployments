@@ -43,8 +43,9 @@ so an app only has to change its endpoint, and one key pair works on both sides 
 | admin | `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` | everything |
 | mlflow | `MINIO_MLFLOW_USER` / `MINIO_MLFLOW_PASSWORD` | bucket `mlflow` only |
 | mattermost | `MINIO_MATTERMOST_USER` / `MINIO_MATTERMOST_PASSWORD` | bucket `mattermost` only |
+| cnpg-backup-example | `SEAWEEDFS_CNPG_BACKUP_EXAMPLE_ACCESS_KEY` / `SEAWEEDFS_CNPG_BACKUP_EXAMPLE_SECRET_KEY` | bucket `cnpg-backup-example` only (Postgres backups, see `cnpg-backup-example/README.md`) |
 
-The buckets `mlflow` and `mattermost` are created by the chart's bucket Job after a sync (`createBuckets` in `values.yaml`).
+The buckets `mlflow`, `mattermost` and `cnpg-backup-example` are created by the chart's bucket Job after a sync (`createBuckets` in `values.yaml`).
 To add an app: add a bucket there, a user in `templates/s3-config.yaml`, and its variables in GitLab.
 
 After changing a key in GitLab, restart the pod (the chart cannot notice the change):

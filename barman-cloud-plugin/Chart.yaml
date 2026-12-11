@@ -1,0 +1,11 @@
+apiVersion: v2
+name: barman-cloud-plugin
+description: CloudNativePG Barman Cloud Plugin (backups of CNPG clusters to S3)
+type: application
+version: 0.1.0
+appVersion: 1.0.0
+
+dependencies:
+  - name: plugin-barman-cloud
+    repository: https://cloudnative-pg.github.io/charts/
+    version: 0.9.0 # ships plugin v0.16.0, needs CloudNativePG 1.30+ (we run 1.31 via cloudnative-pg chart 0.30.0)

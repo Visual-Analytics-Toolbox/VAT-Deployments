@@ -26,6 +26,10 @@ seaweedfs:
       createBuckets:
         - name: mlflow
         - name: mattermost
+        # Postgres backups (WAL archive and base backups) of the CNPG cluster in
+        # cnpg-backup-example/. One bucket per database cluster, so each cluster's
+        # key can only touch (and delete) its own backups.
+        - name: cnpg-backup-example
 
     data:
       # A PersistentVolumeClaim from local-path, like the other apps on the node.

@@ -9,6 +9,9 @@
 #
 # Each app user may only touch its own bucket ("Read:mlflow" = Read on bucket mlflow).
 # Write includes delete. Tagging is used by boto3 based clients for object tags.
+# Postgres backups (barman-cloud) set no tags, so the CNPG users get no Tagging.
+# Unlike mlflow and mattermost, the CNPG users are new (not from MinIO), so their
+# GitLab variables are named SEAWEEDFS_*.
 #
 # The chart cannot see changes to this Secret (Argo CD renders without cluster
 # access), so after changing a key in GitLab restart the pod:
