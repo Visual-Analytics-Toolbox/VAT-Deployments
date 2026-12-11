@@ -1,6 +1,9 @@
 cert-manager:
   enabled: true
-  installCRDs: true
+  # Install and upgrade the CRDs with the chart. Replaces the deprecated `installCRDs: true`
+  # (same rendered output); crds.keep stays at its default (true).
+  crds:
+    enabled: true
   prometheus:
     enabled: false
   dns01RecursiveNameserversOnly: true
