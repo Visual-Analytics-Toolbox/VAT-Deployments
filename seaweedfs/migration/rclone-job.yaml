@@ -1,0 +1,54 @@
+# Copies one bucket from MinIO to SeaweedFS. Applied by hand, not by Argo CD
+# (it is outside templates/). See ../README.md, "Migration plan".
+#
+#   kubectl apply -f seaweedfs/migration/rclone-job.yaml
+#   kubectl -n minio logs -f job/rclone-to-seaweedfs
+#   kubectl -n minio delete job rclone-to-seaweedfs
+#
+# Runs in namespace minio to read minio-secret. Its root keys are also the
+# SeaweedFS admin keys (seaweedfs/templates/s3-config.yaml).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: rclone-to-seaweedfs
+  namespace: minio
+spec:
+  backoffLimit: 0 # on failure read the log and run again by hand
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: rclone
+          image: rclone/rclone:1.76.1
+          env:
+            - name: BUCKET
+              value: mlflow # or mattermost
+            # rclone remotes from environment variables: "minio:" and "seaweedfs:"
+            - name: RCLONE_CONFIG_MINIO_TYPE
+              value: s3
+            - name: RCLONE_CONFIG_MINIO_PROVIDER
+              value: Minio
+            - name: RCLONE_CONFIG_MINIO_ENDPOINT
+              value: http://minio.minio:9000
+            - name: RCLONE_CONFIG_MINIO_ACCESS_KEY_ID
+              valueFrom: { secretKeyRef: { name: minio-secret, key: rootUser } }
+            - name: RCLONE_CONFIG_MINIO_SECRET_ACCESS_KEY
+              valueFrom: { secretKeyRef: { name: minio-secret, key: rootPassword } }
+            - name: RCLONE_CONFIG_SEAWEEDFS_TYPE
+              value: s3
+            - name: RCLONE_CONFIG_SEAWEEDFS_PROVIDER
+              value: SeaweedFS
+            - name: RCLONE_CONFIG_SEAWEEDFS_ENDPOINT
+              value: http://seaweedfs-all-in-one.seaweedfs:8333
+            - name: RCLONE_CONFIG_SEAWEEDFS_ACCESS_KEY_ID
+              valueFrom: { secretKeyRef: { name: minio-secret, key: rootUser } }
+            - name: RCLONE_CONFIG_SEAWEEDFS_SECRET_ACCESS_KEY
+              valueFrom: { secretKeyRef: { name: minio-secret, key: rootPassword } }
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              # copy: never deletes on the target, skips files that are there with the same size and time
+              rclone copy "minio:$BUCKET" "seaweedfs:$BUCKET" --stats 30s --stats-one-line -v
+              # check: every file in MinIO must be in SeaweedFS with the same size (and MD5 where both have one).
+              # --one-way: files that exist only in SeaweedFS (written after a switch) are fine.
+              rclone check "minio:$BUCKET" "seaweedfs:$BUCKET" --one-way

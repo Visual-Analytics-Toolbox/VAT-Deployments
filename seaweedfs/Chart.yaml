@@ -1,0 +1,11 @@
+apiVersion: v2
+name: seaweedfs
+description: SeaweedFS object storage with S3 gateway (runs next to MinIO, meant to replace it)
+type: application
+version: 0.1.0
+appVersion: 1.0.0
+
+dependencies:
+  - name: seaweedfs
+    repository: https://seaweedfs.github.io/seaweedfs/helm
+    version: 4.57.0 # ships SeaweedFS 4.57

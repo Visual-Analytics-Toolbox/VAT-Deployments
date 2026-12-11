@@ -1,0 +1,17 @@
+# Cloudflare API token for the DNS-01 challenge, same GitLab variable the other apps use.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: cloudflare-token
+spec:
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: gitlab-secret-store
+  refreshInterval: "1m"
+  target:
+    creationPolicy: Owner
+    deletionPolicy: "Retain"
+  data:
+    - secretKey: DATA
+      remoteRef:
+        key: CloudflareToken
