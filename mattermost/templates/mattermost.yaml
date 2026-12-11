@@ -14,8 +14,7 @@ spec:
   ingress:
     enabled: true
     host: mattermost.berlin-united.com
-    annotations:
-      kubernetes.io/ingress.class: nginx
+    ingressClass: traefik
     tlsSecret: tls-cert-mattermost
   
    

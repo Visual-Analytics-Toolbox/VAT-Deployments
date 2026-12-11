@@ -13,7 +13,12 @@ vaultwarden:
     dbName: vaultwarden
   ingress:
     enabled: true
-    class: "nginx"
+    class: "traefik"
+    # The chart would otherwise add nginx-only annotations, which Traefik ignores.
+    # The per-IP request rate limit they set is recreated in templates/ratelimit-middleware.yaml.
+    nginxIngressAnnotations: false
+    additionalAnnotations:
+      traefik.ingress.kubernetes.io/router.middlewares: vaultwarden-ratelimit@kubernetescrd
     hostname: "pass.berlin-united.com"
     tlsSecret: tls-cert-vaultwarden
   storage:

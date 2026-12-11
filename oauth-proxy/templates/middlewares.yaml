@@ -1,0 +1,44 @@
+# Keycloak login for any app behind Traefik. Replaces the nginx annotations
+# auth-url / auth-signin / auth-response-headers. To protect an app, add to its Ingress:
+#   traefik.ingress.kubernetes.io/router.middlewares: oauth-proxy-oauth-errors@kubernetescrd,oauth-proxy-oauth-auth@kubernetescrd
+# Follows https://oauth2-proxy.github.io/oauth2-proxy/configuration/integrations/traefik
+# ("ForwardAuth with 401 errors middleware").
+---
+# Step 1: for every request, ask oauth2-proxy whether the browser has a valid session cookie.
+# 2xx: the request goes through to the app, with the user headers below added.
+# 401: no session, handled by oauth-errors.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: oauth-auth
+spec:
+  forwardAuth:
+    address: http://oauth-proxy-oauth2-proxy.oauth-proxy.svc.cluster.local/oauth2/auth
+    # Send the X-Forwarded-* headers to oauth2-proxy. They are the ones Traefik set itself,
+    # because the entrypoint does not trust X-Forwarded-* headers from clients.
+    trustForwardHeader: true
+    # Copy these headers from oauth2-proxy's answer into the request to the app (same as
+    # nginx auth-response-headers). Label Studio uses them to know who is logged in.
+    authResponseHeaders:
+      - Authorization
+      - X-Auth-Request-Email
+      - X-Auth-Request-User
+---
+# Step 2: when the auth check answers 401, start the Keycloak login instead of showing an error,
+# and come back to the original URL afterwards (same as nginx auth-signin).
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: oauth-errors
+spec:
+  errors:
+    status:
+      - "401"
+    service:
+      name: oauth-proxy-oauth2-proxy
+      port: 80
+    query: "/oauth2/start?rd={url}"
+    # Send the browser a 302 redirect instead of a 401, otherwise some browsers show a
+    # "Found." page instead of following the redirect to Keycloak.
+    statusRewrites:
+      "401": 302

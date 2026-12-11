@@ -32,6 +32,13 @@ data:
         1 $remote_addr;   # Use IP as key for rate limiting others
       }
 
+      # Block crawlers by User-Agent (moved here from the ingress-nginx server-snippet,
+      # Traefik has no equivalent). Each server block below returns 403 when this is 1.
+      map $http_user_agent $is_blocked_bot {
+        default 0;
+        "~*(Googlebot|Google-InspectionTool|AdsBot-Google|Mediapartners-Google|Googlebot-Mobile|Googlebot-Image|Googlebot-Video|Googlebot-News|SemrushBot|meta-externalagent|gptbot)" 1;
+      }
+
       limit_req_zone $limit_key zone=global_rate_limit:10m rate=40r/s;
       limit_req_status 429;
       limit_conn_status 429;
@@ -47,6 +54,10 @@ data:
       server {
         listen *:80;
         server_name logs.berlin-united.com;
+
+        if ($is_blocked_bot) {
+          return 403;
+        }
 
         keepalive_timeout 65;
         keepalive_requests 100;
@@ -132,6 +143,10 @@ data:
         listen *:80;
         server_name datasets.berlin-united.com;
 
+        if ($is_blocked_bot) {
+          return 403;
+        }
+
         keepalive_timeout 65;
         keepalive_requests 100;
 
@@ -153,6 +168,10 @@ data:
       server {
         listen *:80;
         server_name models.berlin-united.com;
+
+        if ($is_blocked_bot) {
+          return 403;
+        }
 
         keepalive_timeout 65;
         keepalive_requests 100;

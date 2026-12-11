@@ -6,15 +6,11 @@ metadata:
   labels:
     app: backup-filesystem
   annotations:
-    nginx.ingress.kubernetes.io/server-snippet: |
-      if ($http_user_agent ~* (Googlebot|Google-InspectionTool|AdsBot-Google|Mediapartners-Google|Googlebot-Mobile|Googlebot-Image|Googlebot-Video|Googlebot-News|SemrushBot|meta-externalagent)) {
-        return 403;
-      }
-    nginx.ingress.kubernetes.io/configuration-snippet: |
-      add_header Supports-Loading-Mode "credentialed-prerender";
-      add_header Cache-Control "public";
+    # Adds the response headers that the old nginx configuration-snippet added (headers-middleware.yaml).
+    # The bot blocking from the old server-snippet now lives in the backup server's own nginx.conf (cm.yaml).
+    traefik.ingress.kubernetes.io/router.middlewares: backup-response-headers@kubernetescrd
 spec:
-  ingressClassName: nginx
+  ingressClassName: traefik
   rules:
     - host: "backup.berlin-united.com"
       http:

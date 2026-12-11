@@ -17,5 +17,14 @@ spec:
     namespace: mlflow # has to be there because thats where the base application is
   syncPolicy:
     automated: {}
+    # This app contains Traefik resources (Middleware/IngressRouteTCP) whose CRDs are
+    # installed by the traefik app. If this app syncs before those CRDs exist, the sync
+    # fails, and Argo CD does not retry a failed automated sync on its own. Retry it.
+    retry:
+      limit: 5
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m
     syncOptions:
       - CreateNamespace=true

@@ -1,0 +1,12 @@
+# Replaces the nginx configuration-snippet:
+#   add_header Supports-Loading-Mode "credentialed-prerender";
+#   add_header Cache-Control "public";
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: response-headers
+spec:
+  headers:
+    customResponseHeaders:
+      Supports-Loading-Mode: "credentialed-prerender"
+      Cache-Control: "public"

@@ -1,0 +1,55 @@
+# Only settings that differ from the upstream chart defaults are listed here.
+# Upstream defaults: https://github.com/traefik/traefik-helm-chart/blob/v43.2.0/traefik/values.yaml
+# Each setting has a comment explaining why it is needed. See README.md for the cutover plan.
+traefik:
+  ports:
+    web:
+      # Port 80: redirect every plain-HTTP request to HTTPS.
+      # ingress-nginx did this per Ingress (ssl-redirect is on by default when an Ingress has a
+      # tls section, and all of ours do). Doing it once on the entrypoint covers every app.
+      # All cert-manager Issuers use DNS-01, so nothing needs plain HTTP for ACME challenges.
+      http:
+        redirections:
+          entryPoint:
+            to: websecure
+            scheme: https
+            permanent: true
+    websecure:
+      http:
+        # Attach the headers that ingress-nginx added globally (X-Robots-Tag from the
+        # http-snippet in its ConfigMap, and HSTS which ingress-nginx sends by default)
+        # to every HTTPS response. Defined in templates/default-headers.yaml.
+        # Reference format: <namespace>-<middleware name>@kubernetescrd
+        middlewares:
+          - traefik-default-headers@kubernetescrd
+      transport:
+        respondingTimeouts:
+          # Traefik v3 aborts any request whose body takes longer than 60s to upload.
+          # That would break large uploads (minio allows 4 GB, mlflow 2 GB, fileserver 700 MB).
+          # nginx has no such total limit, so we turn it off (0 = no limit).
+          # Idle connections are still closed by idleTimeout (default 180s).
+          readTimeout: 0
+
+  providers:
+    kubernetesIngress:
+      # Make `pathType: Prefix` behave like the Kubernetes spec and like nginx:
+      # `/api` matches `/api` and `/api/...` but NOT `/apifoo`.
+      # Without this, Traefik would route e.g. `/usersettings` of the VAT frontend to the
+      # backend because of the `/users` rule in vat-backend/templates/ingress.yaml.
+      strictPrefixMatching: true
+
+  service:
+    annotations:
+      # Ask MetalLB for exactly the node IP that ingress-nginx uses today (the only IP in
+      # the pool). Until ingress-nginx's Service releases it, this Service stays <pending>.
+      metallb.universe.tf/loadBalancerIPs: 141.20.26.37
+    spec:
+      # Same as the ingress-nginx Service: only deliver traffic to pods on the receiving node
+      # and keep the real client IP. The fileserver's nginx rate limiting and its 141.20.0.0/16
+      # allowlist rely on seeing the real client IP in X-Forwarded-For.
+      externalTrafficPolicy: Local
+
+  # ingress-nginx logged every request to stdout. Keep that so `kubectl logs` shows
+  # requests during and after the cutover.
+  accessLog:
+    enabled: true
