@@ -32,6 +32,11 @@ oauth2-proxy:
       pass_user_headers = true
       set_xauthrequest = true
       pass_basic_auth = false
+      # Trust the X-Forwarded-Host/-Uri headers that Traefik sets. Needed so oauth2-proxy
+      # sets its cookies for .berlin-united.com when the login is started through Traefik's
+      # errors middleware (see templates/middlewares.yaml). Safe because oauth2-proxy is only
+      # reachable through Traefik, which replaces any X-Forwarded-* headers sent by clients.
+      reverse_proxy = true
       skip_auth_strip_headers = false
       extra_jwt_issuers = "https://keycloak.berlin-united.com/auth/realms/berlin-united=oauth2-proxy"
       oidc_extra_audiences=["account", "oauth2-proxy"]
@@ -45,7 +50,7 @@ oauth2-proxy:
 
   ingress:
     enabled: true
-    className: "nginx"
+    className: "traefik"
     pathType: Prefix
     path: /oauth2
     hosts:

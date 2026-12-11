@@ -10,9 +10,20 @@ data:
       worker_connections  10240;
     }
     http {
+      # Block crawlers by User-Agent (moved here from the ingress-nginx server-snippet,
+      # Traefik has no equivalent).
+      map $http_user_agent $is_blocked_bot {
+        default 0;
+        "~*(Googlebot|Google-InspectionTool|AdsBot-Google|Mediapartners-Google|Googlebot-Mobile|Googlebot-Image|Googlebot-Video|Googlebot-News|SemrushBot|meta-externalagent)" 1;
+      }
+
       server {
         listen *:80;
         server_name backup.berlin-united.com;
+
+        if ($is_blocked_bot) {
+          return 403;
+        }
 
         root /replbackup;
         autoindex on;

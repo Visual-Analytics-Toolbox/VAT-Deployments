@@ -9,6 +9,10 @@ spec:
       app: backup-filesystem
   template:
     metadata:
+      annotations:
+        # Restart the pod whenever nginx.conf (cm.yaml) changes. The file is mounted with
+        # subPath, so without a restart nginx would keep running the old config.
+        checksum/config: {{ include (print $.Template.BasePath "/cm.yaml") . | sha256sum }}
       labels:
         app: backup-filesystem
     spec:

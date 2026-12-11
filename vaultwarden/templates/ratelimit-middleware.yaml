@@ -1,0 +1,12 @@
+# Replaces the rate limit the vaultwarden chart used to add for nginx
+# (nginx.ingress.kubernetes.io/limit-rps: "15"), which slows down password guessing.
+# Limit is per client IP (Traefik's default; the real client IP is kept because the
+# Traefik Service uses externalTrafficPolicy: Local).
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: ratelimit
+spec:
+  rateLimit:
+    average: 15 # requests per second, same as limit-rps
+    burst: 75   # nginx allows a burst of 5x limit-rps by default (limit-burst-multiplier)

@@ -1,0 +1,16 @@
+# Response headers that ingress-nginx added to every response.
+# Attached to all HTTPS routes via ports.websecure.http.middlewares in values.yaml.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: default-headers
+spec:
+  headers:
+    # From the `http-snippet` of the ingress-nginx ConfigMap (six `add_header X-Robots-Tag` lines).
+    # Several headers with the same name are equivalent to one comma-separated header (RFC 9110).
+    customResponseHeaders:
+      X-Robots-Tag: "noai, Google-Extended: none, GPTBot: none, ChatGPT-User: none, anthropic-ai: none, CCBot: none"
+    # ingress-nginx sends `Strict-Transport-Security: max-age=31536000; includeSubDomains` by default.
+    # Browsers that visited before already remember it, so keep sending it the same way.
+    stsSeconds: 31536000
+    stsIncludeSubdomains: true

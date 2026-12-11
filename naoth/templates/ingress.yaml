@@ -5,10 +5,8 @@ metadata:
   namespace: {{ .Values.namespace }}
   labels:
     app: naoth
-  annotations:
-    nginx.ingress.kubernetes.io/proxy-body-size: "700m"
 spec:
-  ingressClassName: nginx
+  ingressClassName: traefik
   rules:
     - host: "naoth.de"
       http:

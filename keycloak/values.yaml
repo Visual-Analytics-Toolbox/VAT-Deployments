@@ -23,7 +23,7 @@ keycloakx:
     
   ingress:
     enabled: true
-    ingressClassName: "nginx"
+    ingressClassName: "traefik"
     tls:
       - hosts: 
           - "keycloak.berlin-united.com"
@@ -33,14 +33,13 @@ keycloakx:
         paths: 
           - path: "/"
             pathType: ImplementationSpecific
-    annotations:
-      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
-      nginx.ingress.kubernetes.io/proxy-buffer-size: "128k"
-      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-      # These are critical:
-      nginx.ingress.kubernetes.io/configuration-snippet: |
-        proxy_set_header X-Forwarded-Proto https;
-        proxy_set_header X-Forwarded-Port 443;
+    # No annotations needed with Traefik:
+    # - it talks plain HTTP to the backend by default (was backend-protocol: HTTP)
+    # - it has no small response-header buffer to raise (was proxy-buffer-size: 128k)
+    # - HTTP is redirected to HTTPS globally (was force-ssl-redirect)
+    # - it always sends X-Forwarded-Proto: https and X-Forwarded-Port: 443 for HTTPS
+    #   requests, which keycloak needs with proxy.mode=xforwarded (was configuration-snippet)
+    annotations: {}
 
   serviceMonitor:
     enabled: true

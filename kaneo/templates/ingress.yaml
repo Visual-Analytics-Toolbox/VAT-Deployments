@@ -4,10 +4,8 @@ metadata:
   name: tasks
   labels:
     app: tasks
-  annotations:
-    nginx.ingress.kubernetes.io/proxy-body-size: "700m"
 spec:
-  ingressClassName: nginx
+  ingressClassName: traefik
   rules:
     - host: "tasks.berlin-united.com"
       http:

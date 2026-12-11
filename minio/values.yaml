@@ -12,7 +12,7 @@ minio:
 
   ingress:
     enabled: true
-    ingressClassName: nginx
+    ingressClassName: traefik
     path: /
     hosts:
       - "minio.berlin-united.com"
@@ -20,13 +20,13 @@ minio:
       - secretName: tls-cert-minio
         hosts:
           - minio.berlin-united.com
-    annotations:
-        nginx.ingress.kubernetes.io/proxy-body-size: "4096m"
-        nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    # No annotations needed with Traefik: it has no request body size limit, and it does not
+    # time out slow backend responses by default. Long uploads are allowed by
+    # readTimeout: 0 in traefik/values.yaml.
   
   consoleIngress:
     enabled: true
-    ingressClassName: nginx
+    ingressClassName: traefik
     path: /
     hosts:
       - console.berlin-united.com

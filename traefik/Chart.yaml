@@ -1,0 +1,11 @@
+apiVersion: v2
+name: traefik
+description: Traefik ingress controller (replaces the manually installed ingress-nginx)
+type: application
+version: 0.1.0
+appVersion: 1.0.0
+
+dependencies:
+  - name: traefik
+    repository: https://traefik.github.io/charts
+    version: 43.2.0 # ships Traefik v3.8.1
