@@ -1,0 +1,70 @@
+# S3 users of the SeaweedFS gateway. The gateway reads them from the key
+# seaweedfs_s3_config of this Secret (values.yaml: allInOne.s3.existingConfigSecret).
+#
+# The keys are the ones MinIO already uses, read from the same GitLab variables:
+# in MinIO a user's name is its access key and its password is its secret key.
+# So an app can move to SeaweedFS by changing only its endpoint, and rclone can
+# copy with the same admin keys on both sides. Rename the GitLab variables once
+# MinIO is gone.
+#
+# Each app user may only touch its own bucket ("Read:mlflow" = Read on bucket mlflow).
+# Write includes delete. Tagging is used by boto3 based clients for object tags.
+#
+# The chart cannot see changes to this Secret (Argo CD renders without cluster
+# access), so after changing a key in GitLab restart the pod:
+#   kubectl -n seaweedfs rollout restart deployment seaweedfs-all-in-one
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: seaweedfs-s3-config
+spec:
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: gitlab-secret-store
+  refreshInterval: "1m"
+  target:
+    creationPolicy: Owner
+    deletionPolicy: "Retain"
+    template:
+      engineVersion: v2
+      data:
+        # toJson quotes and escapes each value, so special characters in a key are safe.
+        seaweedfs_s3_config: |
+          {{`{
+            "identities": [
+              {
+                "name": "admin",
+                "credentials": [{"accessKey": {{ .adminAccessKey | toJson }}, "secretKey": {{ .adminSecretKey | toJson }}}],
+                "actions": ["Admin", "Read", "List", "Tagging", "Write"]
+              },
+              {
+                "name": "mlflow",
+                "credentials": [{"accessKey": {{ .mlflowAccessKey | toJson }}, "secretKey": {{ .mlflowSecretKey | toJson }}}],
+                "actions": ["Read:mlflow", "List:mlflow", "Tagging:mlflow", "Write:mlflow"]
+              },
+              {
+                "name": "mattermost",
+                "credentials": [{"accessKey": {{ .mattermostAccessKey | toJson }}, "secretKey": {{ .mattermostSecretKey | toJson }}}],
+                "actions": ["Read:mattermost", "List:mattermost", "Tagging:mattermost", "Write:mattermost"]
+              }
+            ]
+          }`}}
+  data:
+    - secretKey: adminAccessKey
+      remoteRef:
+        key: MINIO_ROOT_USER
+    - secretKey: adminSecretKey
+      remoteRef:
+        key: MINIO_ROOT_PASSWORD
+    - secretKey: mlflowAccessKey
+      remoteRef:
+        key: MINIO_MLFLOW_USER
+    - secretKey: mlflowSecretKey
+      remoteRef:
+        key: MINIO_MLFLOW_PASSWORD
+    - secretKey: mattermostAccessKey
+      remoteRef:
+        key: MINIO_MATTERMOST_USER
+    - secretKey: mattermostSecretKey
+      remoteRef:
+        key: MINIO_MATTERMOST_PASSWORD

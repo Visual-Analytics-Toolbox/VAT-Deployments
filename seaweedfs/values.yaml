@@ -1,0 +1,69 @@
+seaweedfs:
+  global:
+    seaweedfs:
+      # The chart's ClusterRole lets its service account change and delete every
+      # pod in the cluster. Only the separate master pods use it, and they are off
+      # in all-in-one mode, so do not create it.
+      createClusterRole: false
+
+  # "All in one": master, volume server, filer and S3 gateway run as one process
+  # (weed server) in one pod with one data volume. That is the simplest layout for
+  # our single node. Spreading the parts over several pods only helps with more
+  # nodes or disks.
+  allInOne:
+    enabled: true
+
+    s3:
+      enabled: true
+      # Turn S3 authentication on. Without it anyone who can reach the gateway
+      # can read and write everything.
+      enableAuth: true
+      # The S3 users, built from GitLab variables by templates/s3-config.yaml.
+      existingConfigSecret: seaweedfs-s3-config
+      # Buckets made by a short Job after each sync that changes something
+      # (Argo CD runs the chart's Helm hook as a PostSync hook). It skips buckets
+      # that exist already. The apps' users cannot create buckets themselves.
+      createBuckets:
+        - name: mlflow
+        - name: mattermost
+
+    data:
+      # A PersistentVolumeClaim from local-path, like the other apps on the node.
+      # The chart default (emptyDir) loses all data when the pod restarts.
+      type: persistentVolumeClaim
+      storageClass: local-path
+      # local-path does not enforce this size (it is a folder on the node disk),
+      # so it is a label. The real limit is the free space of the disk below
+      # /opt/local-path-provisioner. TODO: set from Stella's disk numbers.
+      size: 100Gi
+      annotations:
+        # local-path deletes the folder when the PVC is deleted (reclaimPolicy
+        # Delete). This keeps Argo CD from deleting the PVC if the Application is
+        # ever deleted, so the data survives a mistake there.
+        argocd.argoproj.io/sync-options: Delete=false
+
+  # allInOne does not turn the separate components off by itself. Without these
+  # three lines the chart would also start a separate master, volume server and
+  # filer next to the all-in-one pod.
+  master:
+    enabled: false
+  volume:
+    enabled: false
+  filer:
+    enabled: false
+
+  s3:
+    # Public S3 endpoint through Traefik, next to minio.berlin-united.com.
+    # The settings live under s3.ingress also in all-in-one mode; the chart
+    # points them at the all-in-one Service. Apps inside the cluster can use
+    # http://seaweedfs-all-in-one.seaweedfs:8333 instead.
+    ingress:
+      enabled: true
+      className: traefik
+      host: s3.berlin-united.com
+      tls:
+        - secretName: tls-cert-seaweedfs-s3
+          hosts:
+            - s3.berlin-united.com
+      # No annotations: Traefik has no body size limit, and readTimeout: 0 in
+      # traefik/values.yaml already allows long uploads.
