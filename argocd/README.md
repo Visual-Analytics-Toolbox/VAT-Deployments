@@ -81,4 +81,6 @@ kubectl rollout restart deployment argocd-server -n argocd
 ```
 
 ## Image Updater
-https://argocd-image-updater.readthedocs.io/en/stable/install/installation/ 
+Image Updater is now deployed by the `argocd-image-updater` app, see `../argocd-image-updater/README.md`.
+It no longer needs an Argo CD user or API token: v1 is a controller that reads and patches
+Applications through the Kubernetes API, with the RBAC the chart creates.

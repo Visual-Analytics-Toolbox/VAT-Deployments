@@ -1,0 +1,11 @@
+apiVersion: v2
+name: argocd-image-updater
+description: Argo CD Image Updater (rolls out new container images of Argo CD apps)
+type: application
+version: 0.1.0
+appVersion: 1.0.0
+
+dependencies:
+  - name: argocd-image-updater
+    repository: https://argoproj.github.io/argo-helm
+    version: 1.5.2 # ships Image Updater v1.5.0

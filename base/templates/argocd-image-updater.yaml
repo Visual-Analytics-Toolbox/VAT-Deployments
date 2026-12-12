@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: argocd-image-updater
+spec:
+  project: default
+  source:
+    repoURL: 'git@github.com:Visual-Analytics-Toolbox/VAT-Deployments.git'
+    path: argocd-image-updater
+    targetRevision: HEAD
+    helm:
+      releaseName: argocd-image-updater
+  destination:
+    server: https://kubernetes.default.svc
+    # Upstream recommends the Argo CD namespace; ImageUpdater resources must live
+    # in the namespace of the Applications they update.
+    namespace: argocd
+  syncPolicy:
+    automated: {}
+    # The ImageUpdater resource is skipped on the first try if its CRD is not
+    # established yet, and Argo CD does not retry a failed automated sync on its own.
+    retry:
+      limit: 5
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m
