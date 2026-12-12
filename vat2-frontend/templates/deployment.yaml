@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vat2-frontend
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: vat2-frontend
+  template:
+    metadata:
+      labels:
+        app: vat2-frontend
+    spec:
+      containers:
+      - name: frontend
+        image: {{ .Values.image.name }}:{{ .Values.image.tag }}
+      imagePullSecrets:
+      - name: github-access

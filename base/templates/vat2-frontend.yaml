@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: vat2-frontend
+spec:
+  project: default
+  source:
+    repoURL: 'git@github.com:Visual-Analytics-Toolbox/VAT-Deployments.git'
+    path: vat2-frontend
+    targetRevision: HEAD
+    helm:
+      releaseName: vat2-frontend
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: vat2-frontend
+  syncPolicy:
+    automated: {}
+    syncOptions:
+    - CreateNamespace=true

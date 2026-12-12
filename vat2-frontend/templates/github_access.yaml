@@ -1,0 +1,22 @@
+# https://external-secrets.io/latest/guides/common-k8s-secret-types/
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: github-access
+spec:
+  secretStoreRef:
+    kind: ClusterSecretStore  
+    name: vault
+  refreshInterval: "1m"
+  target:
+    creationPolicy: Owner
+    deletionPolicy: "Retain"
+    template:
+      type: kubernetes.io/dockerconfigjson
+      engineVersion: v2
+  data:
+    - secretKey: .dockerconfigjson # Key given to the secret to be created on the cluster
+      remoteRef: 
+        key: secret/vat2
+        property: registry
+
