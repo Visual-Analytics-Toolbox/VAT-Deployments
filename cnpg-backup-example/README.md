@@ -184,6 +184,12 @@ Postgres major version. If the operator was upgraded to a new default major sinc
 `spec.imageName` of the restore cluster to an image of the old major (`kubectl -n $NS get cluster
 cnpg-backup-example -o jsonpath='{.status.image}'` shows the one in use).
 
+## Restore into a local Postgres (Docker)
+
+To look at the backed up data on your own machine, without touching the cluster:
+`local-restore/restore-local.sh` restores it into a Postgres container with the cluster's image.
+See `local-restore/README.md`.
+
 ## Real restore (replace a broken cluster)
 
 Done through git, so Argo CD creates the cluster again from the backup.
