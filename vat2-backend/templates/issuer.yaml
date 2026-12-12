@@ -1,0 +1,22 @@
+# Let's Encrypt issuer for this namespace, same setup as the other apps:
+# DNS-01 challenge through Cloudflare (cloudflare-token comes from cloudflare_token.yaml).
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: letsencrypt-prod-vat2-backend
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    # ACME Email address
+    email: stella.a.schlotter@gmail.com
+    privateKeySecretRef:
+      name: letsencrypt-prod
+    solvers:
+      - selector:
+          dnsNames:
+            - "api.berlin-united.com"
+        dns01:
+          cloudflare:
+            apiTokenSecretRef:
+              name: cloudflare-token
+              key: DATA

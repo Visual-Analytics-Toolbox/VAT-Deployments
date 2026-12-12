@@ -1,0 +1,17 @@
+# TLS certificate for vat2.berlin-united.com. Traefik loads it through the tls section of
+# the Ingress in this chart and serves it for every route on this host, including the
+# /api and /admin routes that vat2-backend adds (see vat2-backend/templates/ingress.yaml).
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: certificate-vat2
+spec:
+  secretName: tls-cert-vat2
+  duration: 2160h # 90d
+  renewBefore: 360h # 15d
+  commonName: vat2.berlin-united.com
+  dnsNames:
+    - vat2.berlin-united.com
+  issuerRef:
+    name: letsencrypt-prod-vat2-frontend
+    kind: Issuer
