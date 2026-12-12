@@ -1,0 +1,4 @@
+argocd-image-updater:
+  # Without this every object is named "argocd-image-updater-argocd-image-updater"
+  # (release name + chart name). The upstream install manifests use "argocd-image-updater".
+  fullnameOverride: argocd-image-updater

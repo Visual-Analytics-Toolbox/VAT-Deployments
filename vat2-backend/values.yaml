@@ -1,5 +1,8 @@
 image:
   name: ghcr.io/solobots/visual-analytics-tool-2-backend
+  # Only the starting point. Argo CD Image Updater (argocd-image-updater/) overrides
+  # image.tag on the vat2-backend Application with the newest build on GHCR, so the
+  # running tag is in the Argo CD UI (App details > Parameters), not here.
   tag: 4b9a20e786febc69fff0b2ff1d09ebb11f9665e9
 
 replicas: 1

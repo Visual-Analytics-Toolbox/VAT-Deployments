@@ -1,0 +1,31 @@
+# Rolls out every new vat2 backend image. CI pushes one image per commit on main,
+# tagged with the full 40 character Git SHA, so tags carry no order: pick the image
+# with the newest build date (newest-build) among tags that look like a full SHA.
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  name: vat2-backend
+  annotations:
+    # The CRD is installed by this same app; without this the first sync fails its
+    # dry run because the ImageUpdater kind does not exist yet.
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  # Write the new tag as a Helm parameter (image.tag) onto the vat2-backend
+  # Application in the cluster, not into Git. See README.md for the trade-off.
+  writeBackConfig:
+    method: "argocd"
+  applicationRefs:
+    - namePattern: "vat2-backend"
+      images:
+        - alias: "backend"
+          imageName: "ghcr.io/solobots/visual-analytics-tool-2-backend"
+          commonUpdateSettings:
+            updateStrategy: "newest-build"
+            allowTags: "regexp:^[0-9a-f]{40}$"
+            pullSecret: "pullsecret:argocd/ghcr-vat2"
+          # vat2-backend/values.yaml uses image.name and image.tag, which are the
+          # defaults; set explicitly so a rename in the chart is caught here.
+          manifestTargets:
+            helm:
+              name: "image.name"
+              tag: "image.tag"
