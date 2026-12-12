@@ -1,0 +1,38 @@
+# Where the backups of the cluster go. Used by the Barman Cloud Plugin
+# (barman-cloud-plugin/), which reads it for both backup and restore.
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: seaweedfs
+spec:
+  configuration:
+    # Bucket (made by seaweedfs/values.yaml createBuckets). Barman adds a folder
+    # per cluster below it, named after the cluster ("server name"):
+    #   s3://cnpg-backup-example/cnpg-backup-example/base/<backup id>/  base backups
+    #   s3://cnpg-backup-example/cnpg-backup-example/wals/              WAL archive
+    destinationPath: s3://cnpg-backup-example/
+    # SeaweedFS S3 gateway inside the cluster: plain HTTP, no detour through
+    # Traefik and the public certificate. Because an endpoint is set, boto3 (used
+    # by barman-cloud) uses path style URLs, which SeaweedFS needs.
+    endpointURL: http://seaweedfs-all-in-one.seaweedfs:8333
+    s3Credentials:
+      accessKeyId:
+        name: cnpg-backup-example-s3
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: cnpg-backup-example-s3
+        key: ACCESS_SECRET_KEY
+    wal:
+      # A WAL file is always 16 MB, even when Postgres switches to the next one
+      # after a few KB (at the latest every 5 minutes, CNPG's archive_timeout).
+      # gzip shrinks those mostly empty files to a few KB. Costs a little CPU.
+      compression: gzip
+    data:
+      # Base backups gzipped as well, to save space on the one shared disk.
+      compression: gzip
+  # Delete backups that are no longer needed to restore to any point in time of
+  # the last 30 days: base backups older than the newest one before that window,
+  # and the WAL files that only those need. Without it the bucket grows forever.
+  # The plugin sidecar in the Postgres pod checks this every 30 minutes
+  # (instanceSidecarConfiguration.retentionPolicyIntervalSeconds, default 1800).
+  retentionPolicy: "30d"

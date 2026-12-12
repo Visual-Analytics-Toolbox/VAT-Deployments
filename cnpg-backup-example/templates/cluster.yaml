@@ -1,0 +1,28 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: cnpg-backup-example
+spec:
+  # One Postgres pod, like the other clusters here (one node, so a replica on
+  # the same disk would not add safety; the backups do).
+  instances: 1
+
+  # Default storage class (local-path). It cannot enforce sizes, so this is
+  # only a label.
+  storage:
+    size: 1Gi
+
+  # Leaving out bootstrap gives the CNPG default: initdb with an empty database
+  # "app" owned by user "app", password in the Secret cnpg-backup-example-app.
+
+  # Use the Barman Cloud Plugin with the ObjectStore "seaweedfs"
+  # (templates/objectstore.yaml).
+  plugins:
+  - name: barman-cloud.cloudnative-pg.io
+    # Postgres hands every finished WAL file to the plugin, which uploads it.
+    # This continuous archive is what makes point in time recovery possible.
+    # Without it only base backups would be possible, which would not be usable
+    # for a restore on their own.
+    isWALArchiver: true
+    parameters:
+      barmanObjectName: seaweedfs

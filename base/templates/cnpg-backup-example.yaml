@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cnpg-backup-example
+spec:
+  project: default
+  source:
+    repoURL: 'git@github.com:Visual-Analytics-Toolbox/VAT-Deployments.git'
+    path: cnpg-backup-example
+    targetRevision: HEAD
+    helm:
+      releaseName: cnpg-backup-example
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cnpg-backup-example
+  syncPolicy:
+    # Sync on every change, but never delete anything (no prune) and do not undo
+    # changes made by hand (no selfHeal), like the other apps.
+    automated: {}
+    # The ObjectStore CRD comes from the barman-cloud-plugin app. If this app
+    # syncs before that CRD exists, the sync fails, and Argo CD does not retry a
+    # failed automated sync on its own. Retry it.
+    retry:
+      limit: 5
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m
+    syncOptions:
+    - CreateNamespace=true

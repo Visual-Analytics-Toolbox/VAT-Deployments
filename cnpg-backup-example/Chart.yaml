@@ -1,0 +1,6 @@
+apiVersion: v2
+name: cnpg-backup-example
+description: Example CNPG Postgres cluster with backups to SeaweedFS (template for backing up the other clusters)
+type: application
+version: 0.1.0
+appVersion: 1.0.0

@@ -1,0 +1,21 @@
+# A base backup (full copy of the data folder) every night. Together with the
+# WAL archive a restore can go to any moment after the oldest kept base backup.
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: cnpg-backup-example-nightly
+spec:
+  # Six fields, the first one is seconds: every day at 03:00:00. The operator
+  # uses UTC, so this is 04:00 in Berlin in winter, 05:00 in summer.
+  schedule: "0 0 3 * * *"
+  # Also take one backup right when this object is created. Until the first base
+  # backup exists the WAL archive alone cannot be restored, and it lets you
+  # check the setup at once instead of waiting for the night.
+  immediate: true
+  cluster:
+    name: cnpg-backup-example
+  # Back up through the Barman Cloud Plugin, to the ObjectStore set in the
+  # Cluster's spec.plugins.
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io

@@ -1,0 +1,5 @@
+plugin-barman-cloud:
+  # Without this the chart names everything "barman-cloud-plugin-plugin-barman-cloud"
+  # (release name + chart name). With it the Deployment is "barman-cloud", like the
+  # Service the chart always names "barman-cloud", and like the upstream docs.
+  fullnameOverride: barman-cloud
