@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vat2-backend 
+spec:
+  replicas: {{ .Values.replicas }}
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: vat2-backend
+  template:
+    metadata:
+      labels:
+        app: vat2-backend
+    spec:
+      initContainers:
+      - name: django-migrations
+        image: {{ .Values.image.name }}:{{ .Values.image.tag }}
+        command: 
+        - /bin/sh
+        - -c
+        - |
+          uv run manage.py migrate
+        env:
+        - name: VAT_POSTGRES_HOST
+          value: {{ .Values.env.db_host }}
+        - name: VAT_POSTGRES_DB
+          value: {{ .Values.env.db_name }}
+        - name: VAT_POSTGRES_USER
+          value: {{ .Values.env.db_user }}
+        - name: VAT_POSTGRES_PASS
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secret
+              key: "password"
+        - name: VAT_POSTGRES_PORT
+          value: "5432"
+        - name: VAT_KEYCLOAK_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: vat2-secrets
+              key: "keycloak_vat2_client"
+      containers:
+      - name: backend
+        image: {{ .Values.image.name }}:{{ .Values.image.tag }}
+        resources:
+          requests:
+            memory: {{ .Values.requests.memory }}
+            cpu: {{ .Values.requests.cpu }}
+          limits:
+            memory: {{ .Values.limits.memory }}
+            cpu: {{ .Values.limits.cpu }}
+        env:
+        - name: DJANGO_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: vat2-secrets
+              key: "django_secretkey"
+        - name: VAT_POSTGRES_DB
+          value: {{ .Values.env.db_name }}
+        - name: VAT_POSTGRES_USER
+          value: {{ .Values.env.db_user }}
+        - name: VAT_POSTGRES_PASS
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secret
+              key: "password"
+        - name: VAT_POSTGRES_HOST
+          value: {{ .Values.env.db_host }}
+        - name: VAT_POSTGRES_PORT
+          value: "5432"
+        - name: K8S_POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: VAT_KEYCLOAK_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: vat2-secrets
+              key: "keycloak_vat2_client"
+      imagePullSecrets:
+      - name: github-access
+

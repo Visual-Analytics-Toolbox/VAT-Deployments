@@ -1,0 +1,17 @@
+image:
+  name: ghcr.io/solobots/visual-analytics-tool-2-backend
+  tag: 4b9a20e786febc69fff0b2ff1d09ebb11f9665e9
+
+replicas: 1
+
+env:
+  db_name: vat2
+  db_user: solo
+  db_host: vat2-postgres-rw.vat2-backend.svc.cluster.local
+
+requests:
+  memory: "4Gi"
+  cpu: "2"
+limits:
+  memory: "6Gi"
+  cpu: "2"

@@ -1,0 +1,35 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: vat2-postgres
+spec:
+  instances: 1
+
+  storage:
+    size: 6Gi
+
+  resources:
+    requests:
+      memory: "64Gi"   # Give Postgres a 64GB dedicated playground
+      cpu: "8"         # Give it plenty of CPU threads for heavy loads
+    limits:
+      memory: "64Gi"
+      cpu: "16"        # Allow it to burst CPU if queries stack up
+
+  bootstrap:
+    initdb:
+      database: vat2
+      owner: solo
+      secret:
+        name: postgres-secret
+
+  monitoring:
+    enablePodMonitor: false
+
+  postgresql:
+    pg_hba:
+      - host    vat2    solo    all    scram-sha-256
+    parameters:
+      shared_buffers: "16GB"  # Adjust based on your pod memory
+      effective_cache_size: "48GB" # Adjust based on your pod memory
+      work_mem: "128MB"
