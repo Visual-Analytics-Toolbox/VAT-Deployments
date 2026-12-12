@@ -20,7 +20,7 @@ metadata:
 spec:
   secretStoreRef:
     kind: ClusterSecretStore
-    name: gitlab-secret-store
+    name: vault
   refreshInterval: "1m"
   target:
     creationPolicy: Owner
@@ -36,35 +36,15 @@ spec:
                 "name": "admin",
                 "credentials": [{"accessKey": {{ .adminAccessKey | toJson }}, "secretKey": {{ .adminSecretKey | toJson }}}],
                 "actions": ["Admin", "Read", "List", "Tagging", "Write"]
-              },
-              {
-                "name": "mlflow",
-                "credentials": [{"accessKey": {{ .mlflowAccessKey | toJson }}, "secretKey": {{ .mlflowSecretKey | toJson }}}],
-                "actions": ["Read:mlflow", "List:mlflow", "Tagging:mlflow", "Write:mlflow"]
-              },
-              {
-                "name": "mattermost",
-                "credentials": [{"accessKey": {{ .mattermostAccessKey | toJson }}, "secretKey": {{ .mattermostSecretKey | toJson }}}],
-                "actions": ["Read:mattermost", "List:mattermost", "Tagging:mattermost", "Write:mattermost"]
               }
             ]
           }`}}
   data:
     - secretKey: adminAccessKey
       remoteRef:
-        key: MINIO_ROOT_USER
+        key: secret/s3
+        property: S3_ROOT_USER
     - secretKey: adminSecretKey
       remoteRef:
-        key: MINIO_ROOT_PASSWORD
-    - secretKey: mlflowAccessKey
-      remoteRef:
-        key: MINIO_MLFLOW_USER
-    - secretKey: mlflowSecretKey
-      remoteRef:
-        key: MINIO_MLFLOW_PASSWORD
-    - secretKey: mattermostAccessKey
-      remoteRef:
-        key: MINIO_MATTERMOST_USER
-    - secretKey: mattermostSecretKey
-      remoteRef:
-        key: MINIO_MATTERMOST_PASSWORD
+        key: secret/s3
+        property: S3_ROOT_PASSWORD
