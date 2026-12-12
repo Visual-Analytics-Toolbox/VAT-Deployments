@@ -1,0 +1,57 @@
+# 1) api.berlin-united.com: the whole backend, publicly reachable.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: vat2-api
+  labels:
+    app: vat2-backend
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: "api.berlin-united.com"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: vat2-backend
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - "api.berlin-united.com"
+      secretName: tls-cert-vat2-api
+---
+# 2) vat2.berlin-united.com/<backendPaths>: the backend paths on the frontend's host, so the
+# React app can keep calling relative URLs like /api/... (same origin, so no CORS needed).
+# This replaces the proxy blocks that used to be in the frontend image's nginx.conf.
+# The catch-all `/` for this host is in vat2-frontend/templates/ingress.yaml.
+#
+# No tls section here on purpose: the certificate for vat2.berlin-united.com lives in the
+# vat2-frontend namespace (a tls secretName can only point into the Ingress's own namespace).
+# Traefik's websecure entrypoint has TLS enabled for every router (chart default), and Traefik
+# picks the certificate by hostname from all certificates it has loaded, so these routes are
+# served over HTTPS with that same certificate. Plain HTTP is redirected to HTTPS on the
+# web entrypoint (traefik/values.yaml).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: vat2-backend-on-frontend-host
+  labels:
+    app: vat2-backend
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: "vat2.berlin-united.com"
+      http:
+        paths:
+          {{- range .Values.frontendHostBackendPaths }}
+          - path: {{ . }}
+            pathType: Prefix
+            backend:
+              service:
+                name: vat2-backend
+                port:
+                  number: 80
+          {{- end }}

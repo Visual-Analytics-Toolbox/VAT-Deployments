@@ -7,6 +7,17 @@ image:
 
 replicas: 1
 
+# Port Django/gunicorn listens on inside the backend container. Used by templates/service.yaml.
+containerPort: 8000
+
+# Paths on vat2.berlin-united.com that Traefik sends to the backend instead of the frontend
+# nginx (templates/ingress.yaml). These are the paths the frontend's nginx.conf used to proxy.
+# pathType Prefix with strictPrefixMatching (traefik/values.yaml): /api matches /api and
+# /api/... but not /apifoo.
+frontendHostBackendPaths:
+  - /api
+  - /admin
+
 env:
   db_name: vat2
   db_user: solo

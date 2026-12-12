@@ -1,0 +1,27 @@
+# vat2.berlin-united.com: everything goes to the nginx that serves the React build.
+# The backend paths (/api, /admin) on the same host are routed by a second Ingress in the
+# vat2-backend namespace, because an Ingress can only point at Services in its own namespace.
+# Traefik merges both: the longer rule (Host + PathPrefix(`/api`)) wins over this catch-all `/`.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: vat2-frontend
+  labels:
+    app: vat2-frontend
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: "vat2.berlin-united.com"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: vat2-svc-frontend
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - "vat2.berlin-united.com"
+      secretName: tls-cert-vat2
