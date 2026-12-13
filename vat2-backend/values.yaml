@@ -19,6 +19,15 @@ frontendHostBackendPaths:
   - /admin
 
 env:
+  # Hostnames the backend answers on (Django ALLOWED_HOSTS) and the https origins the
+  # browser uses (CSRF_TRUSTED_ORIGINS, also where allauth may redirect after login).
+  allowed_hosts: vat2.berlin-united.com,api.berlin-united.com
+  csrf_trusted_origins: https://vat2.berlin-united.com,https://api.berlin-united.com
+  # Keycloak sign-in (django-allauth OpenID Connect). The client secret comes from Vault
+  # (secret/vat2, property keycloak_vat2_client) through templates/secrets.yaml.
+  keycloak_realm_url: https://keycloak.berlin-united.com/auth/realms/berlin-united
+  keycloak_client_id: vat2
+  keycloak_admin_group: admin
   db_name: vat2
   db_user: solo
   db_host: vat2-postgres-rw.vat2-backend.svc.cluster.local
