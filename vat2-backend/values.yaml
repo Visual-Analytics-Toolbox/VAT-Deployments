@@ -48,15 +48,10 @@ sim:
   bucket: vat-simulator
   # Built from sim-builder/ by CI. "latest" with imagePullPolicy Always in the Job.
   builderImage: ghcr.io/solobots/visual-analytics-tool-2-sim-builder:latest
-  # Limits of one build. A cold build takes about 30 s of 4 cores and 1-2 GiB.
-  buildCpu: "4"
-  buildMemory: 6Gi
-  maxParallelBuilds: "2"
-  # Games (one Job each, limits 1 CPU / 2 GiB) wait as "queued" beyond this.
-  maxParallelGames: "4"
-  # All build and game Jobs together (ResourceQuota):
-  # maxParallelBuilds × build limits + maxParallelGames × game limits.
-  quota:
-    cpu: "12"
-    memory: 20Gi
-    pods: "6"
+  # Build and game pods run without CPU/memory limits (Stella, 2026-12-13: the node has
+  # 64 cores and 256 GiB). Set e.g. "4" / 6Gi here to limit builds again.
+  buildCpu: ""
+  buildMemory: ""
+  maxParallelBuilds: "4"
+  # Games (one Job each) wait as "queued" beyond this.
+  maxParallelGames: "32"
