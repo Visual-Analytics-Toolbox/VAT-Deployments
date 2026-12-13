@@ -53,17 +53,6 @@ roleRef:
   kind: Role
   name: vat2-sim-builder
 ---
-apiVersion: v1
-kind: ResourceQuota
-metadata:
-  name: sim-builds
-  namespace: {{ .Values.sim.namespace }}
-spec:
-  hard:
-    limits.cpu: {{ .Values.sim.quota.cpu | quote }}
-    limits.memory: {{ .Values.sim.quota.memory | quote }}
-    pods: {{ .Values.sim.quota.pods | quote }}
----
 # Pull secret for the sim-builder image on GHCR (the same Vault value as templates/github_access.yaml).
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
