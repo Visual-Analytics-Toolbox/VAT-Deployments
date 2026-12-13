@@ -99,6 +99,18 @@ spec:
             secretKeyRef:
               name: vat2-secrets
               key: "keycloak_vat2_client"
+        # Reads the team's code repositories (SoloBots/solo-core) for the 2D simulation page.
+        - name: VAT_GITHUB_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: vat2-secrets
+              key: "github_token"
+        # Encrypts users' GitHub tokens in the database.
+        - name: VAT_FIELD_ENCRYPTION_KEY
+          valueFrom:
+            secretKeyRef:
+              name: vat2-secrets
+              key: "field_encryption_key"
       imagePullSecrets:
       - name: github-access
 
