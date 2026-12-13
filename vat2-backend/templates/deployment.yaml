@@ -140,6 +140,8 @@ spec:
           value: {{ .Values.sim.buildMemory | quote }}
         - name: VAT_SIM_MAX_PARALLEL_BUILDS
           value: {{ .Values.sim.maxParallelBuilds | quote }}
+        - name: VAT_SIM_MAX_PARALLEL_GAMES
+          value: {{ .Values.sim.maxParallelGames | quote }}
       imagePullSecrets:
       - name: github-access
 
