@@ -3,7 +3,7 @@
 # those commits (build.rs, npm scripts), so the namespace is locked down:
 #   - the backend's service account may only manage Jobs, their token Secrets and read logs there,
 #   - the pods get no service account token and must pass Pod Security "restricted",
-#   - a ResourceQuota caps all builds together,
+#   - a ResourceQuota caps all builds and games together,
 #   - a Cilium policy lets them reach only DNS, GitHub, crates.io, npm and SeaweedFS.
 # The pods never get S3 keys: they upload with presigned URLs the backend signs.
 apiVersion: v1
@@ -62,7 +62,7 @@ spec:
   hard:
     limits.cpu: {{ .Values.sim.quota.cpu | quote }}
     limits.memory: {{ .Values.sim.quota.memory | quote }}
-    pods: "4"
+    pods: {{ .Values.sim.quota.pods | quote }}
 ---
 # Pull secret for the sim-builder image on GHCR (the same Vault value as templates/github_access.yaml).
 apiVersion: external-secrets.io/v1

@@ -52,7 +52,11 @@ sim:
   buildCpu: "4"
   buildMemory: 6Gi
   maxParallelBuilds: "2"
-  # All build Jobs together (ResourceQuota): maxParallelBuilds × the limits above.
+  # Games (one Job each, limits 1 CPU / 2 GiB) wait as "queued" beyond this.
+  maxParallelGames: "4"
+  # All build and game Jobs together (ResourceQuota):
+  # maxParallelBuilds × build limits + maxParallelGames × game limits.
   quota:
-    cpu: "8"
-    memory: 12Gi
+    cpu: "12"
+    memory: 20Gi
+    pods: "6"
