@@ -1,0 +1,132 @@
+# Simulator builds: the backend starts one Kubernetes Job per build of the solo-core 2D
+# simulator (any commit, also of forks) in its own namespace. The Jobs run code from
+# those commits (build.rs, npm scripts), so the namespace is locked down:
+#   - the backend's service account may only manage Jobs, their token Secrets and read logs there,
+#   - the pods get no service account token and must pass Pod Security "restricted",
+#   - a ResourceQuota caps all builds together,
+#   - a Cilium policy lets them reach only DNS, GitHub, crates.io, npm and SeaweedFS.
+# The pods never get S3 keys: they upload with presigned URLs the backend signs.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: vat2-backend
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ .Values.sim.namespace }}
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: vat2-sim-builder
+  namespace: {{ .Values.sim.namespace }}
+rules:
+  - apiGroups: ["batch"]
+    resources: ["jobs"]
+    verbs: ["create", "get", "list", "watch", "delete"]
+  # The GitHub token of a build, owned by (and deleted with) its Job.
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["create", "get", "patch", "delete"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+  - apiGroups: [""]
+    resources: ["pods/log"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: vat2-sim-builder
+  namespace: {{ .Values.sim.namespace }}
+subjects:
+  - kind: ServiceAccount
+    name: vat2-backend
+    namespace: {{ .Release.Namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: vat2-sim-builder
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: sim-builds
+  namespace: {{ .Values.sim.namespace }}
+spec:
+  hard:
+    limits.cpu: {{ .Values.sim.quota.cpu | quote }}
+    limits.memory: {{ .Values.sim.quota.memory | quote }}
+    pods: "4"
+---
+# Pull secret for the sim-builder image on GHCR (the same Vault value as templates/github_access.yaml).
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: github-access
+  namespace: {{ .Values.sim.namespace }}
+spec:
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: vault
+  refreshInterval: "1m"
+  target:
+    creationPolicy: Owner
+    deletionPolicy: "Retain"
+    template:
+      type: kubernetes.io/dockerconfigjson
+      engineVersion: v2
+  data:
+    - secretKey: .dockerconfigjson
+      remoteRef:
+        key: secret/vat2
+        property: registry
+---
+# Build pods: no incoming traffic; outgoing only to DNS, the hosts a build downloads from,
+# and the SeaweedFS S3 gateway.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: sim-builds
+  namespace: {{ .Values.sim.namespace }}
+spec:
+  endpointSelector:
+    matchLabels:
+      app: vat2-sim-build
+  # An empty rule turns on default deny for incoming traffic.
+  ingress:
+    - {}
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toFQDNs:
+        - matchName: github.com          # git fetch of the commit
+        - matchName: index.crates.io     # cargo's sparse index
+        - matchName: static.crates.io    # crate downloads
+        - matchName: crates.io
+        - matchName: registry.npmjs.org  # the browser view's packages
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: seaweedfs
+      toPorts:
+        - ports:
+            - port: "8333"
+              protocol: TCP
