@@ -13,6 +13,8 @@ spec:
       labels:
         app: vat2-backend
     spec:
+      # May start simulator build Jobs in the namespace {{ .Values.sim.namespace }} (templates/sim-builds.yaml).
+      serviceAccountName: vat2-backend
       initContainers:
       - name: django-migrations
         image: {{ .Values.image.name }}:{{ .Values.image.tag }}
@@ -111,6 +113,33 @@ spec:
             secretKeyRef:
               name: vat2-secrets
               key: "field_encryption_key"
+        # 2D simulator builds: SeaweedFS with its admin keys, Jobs in {{ .Values.sim.namespace }}.
+        - name: VAT_S3_ENDPOINT_URL
+          value: {{ .Values.sim.s3Endpoint | quote }}
+        - name: VAT_S3_ACCESS_KEY
+          valueFrom:
+            secretKeyRef:
+              name: vat2-s3
+              key: access_key
+        - name: VAT_S3_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: vat2-s3
+              key: secret_key
+        - name: VAT_SIM_BUCKET
+          value: {{ .Values.sim.bucket | quote }}
+        - name: VAT_SIM_BUILD_RUNNER
+          value: kubernetes
+        - name: VAT_SIM_BUILD_NAMESPACE
+          value: {{ .Values.sim.namespace | quote }}
+        - name: VAT_SIM_BUILDER_IMAGE
+          value: {{ .Values.sim.builderImage | quote }}
+        - name: VAT_SIM_BUILD_CPU
+          value: {{ .Values.sim.buildCpu | quote }}
+        - name: VAT_SIM_BUILD_MEMORY
+          value: {{ .Values.sim.buildMemory | quote }}
+        - name: VAT_SIM_MAX_PARALLEL_BUILDS
+          value: {{ .Values.sim.maxParallelBuilds | quote }}
       imagePullSecrets:
       - name: github-access
 

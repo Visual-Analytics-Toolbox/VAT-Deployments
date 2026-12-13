@@ -30,6 +30,9 @@ seaweedfs:
         # cnpg-backup-example/. One bucket per database cluster, so each cluster's
         # key can only touch (and delete) its own backups.
         - name: cnpg-backup-example
+        # Builds of the 2D simulator (Visual Analytics Tool, vat2-backend). The backend
+        # writes with the admin keys; build pods upload with presigned URLs.
+        - name: vat-simulator
 
     data:
       # A PersistentVolumeClaim from local-path, like the other apps on the node.
